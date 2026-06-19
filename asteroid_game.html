@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<body style="margin:0; background:#000; overflow:hidden;">
+<canvas id="gameCanvas"></canvas>
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let player = { x: canvas.width/2, y: canvas.height/2, size: 20, angle: 0 };
+let bullets = [];
+let asteroids = [];
+
+// Handle movement
+window.addEventListener("keydown", (e) => {
+    if(e.key === "ArrowLeft") player.angle -= 0.1;
+    if(e.key === "ArrowRight") player.angle += 0.1;
+    if(e.key === " ") bullets.push({ x: player.x, y: player.y, vx: Math.cos(player.angle)*5, vy: Math.sin(player.angle)*5 });
+});
+
+function spawnAsteroid() {
+    asteroids.push({ x: Math.random()*canvas.width, y: 0, vx: Math.random()*2-1, vy: Math.random()*2+1, size: 30 });
+    setTimeout(spawnAsteroid, 2000);
+}
+
+function update() {
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw player
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.size, 0, Math.PI*2);
+    ctx.fill();
+
+    // Update/Draw bullets
+    bullets.forEach((b, i) => {
+        b.x += b.vx; b.y += b.vy;
+        ctx.fillRect(b.x, b.y, 4, 4);
+    });
+
+    // Update/Draw asteroids
+    asteroids.forEach((a, i) => {
+        a.x += a.vx; a.y += a.vy;
+        ctx.fillStyle = "gray";
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.size, 0, Math.PI*2);
+        ctx.fill();
+    });
+
+    requestAnimationFrame(update);
+}
+
+spawnAsteroid();
+update();
+</script>
+</body>
+</html>
